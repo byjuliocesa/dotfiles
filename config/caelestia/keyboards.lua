@@ -1,4 +1,4 @@
--- Layout de cada teclado. Editado pelo comando `teclado`; perfis: br, us, intl.
+-- Layout de cada teclado. Editado pelo comando `keyboard`; perfis: br, us, intl.
 return {
     padrao = "br",
     dispositivos = {

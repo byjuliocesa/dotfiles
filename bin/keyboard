@@ -1,22 +1,39 @@
 #!/usr/bin/env bash
-# Troca o layout de um teclado no Hyprland e grava a escolha em config/caelestia/teclados.lua.
+# Troca o layout de um teclado no Hyprland e grava a escolha em config/caelestia/keyboards.lua.
 set -euo pipefail
 
 repo=$(dirname "$(dirname "$(realpath "$0")")")
-arquivo="$repo/config/caelestia/teclados.lua"
+arquivo="$repo/config/caelestia/keyboards.lua"
 perfis=(br us intl)
 
 uso() {
     cat <<'TXT'
-uso: teclado                      mostra cada teclado e o perfil dele
-     teclado <perfil> [teclado]   aplica e grava (sem nome: o teclado em uso)
-     teclado proximo [teclado]    passa para o próximo perfil (br → us → intl)
-     teclado padrao <perfil>      perfil dos teclados sem escolha própria
+uso: keyboard                      mostra cada teclado conectado e o layout dele
+     keyboard list                 layouts disponíveis no dotfiles
+     keyboard <layout> [teclado]   aplica e grava (sem nome: o teclado em uso)
+     keyboard proximo [teclado]    passa para o próximo layout (br → us → intl)
+     keyboard padrao <layout>      layout dos teclados sem escolha própria
+     keyboard help                 esta ajuda
 
-perfis: br    português ABNT2
-        us    americano puro, sem acentos
-        intl  americano internacional: ' + c = ç, ~ + a = ã
+[teclado] aceita o nome inteiro ou um pedaço: keyboard us pebble
+Atalho: SUPER + ALT + K passa o teclado em uso para o próximo layout.
+Escolhas gravadas em ~/dotfiles/config/caelestia/keyboards.lua.
 TXT
+}
+
+layouts() {
+    local p
+    for p in "${perfis[@]}"; do
+        printf '%-5s %s: %s\n' "$p" "$(descreve "$p")" "$(exemplo "$p")"
+    done
+}
+
+exemplo() {
+    case $1 in
+        br) echo "teclas ç e acentos próprios" ;;
+        us) echo "sem acentos" ;;
+        intl) echo "' + c = ç, ~ + a = ã, ' + espaço = '" ;;
+    esac
 }
 
 descreve() {
@@ -76,7 +93,7 @@ grava() {
 
 aplica() {
     hyprctl reload >/dev/null
-    notify-send -a teclado -i input-keyboard "Teclado: $(descreve "$2")" "$1" 2>/dev/null || true
+    notify-send -a keyboard -i input-keyboard "Teclado: $(descreve "$2")" "$1" 2>/dev/null || true
     echo "$1 → $2 ($(descreve "$2"))"
 }
 
@@ -91,7 +108,8 @@ lista() {
 
 case ${1:-} in
     "") lista ;;
-    -h|--help|ajuda) uso ;;
+    -h|--help|help|ajuda) uso ;;
+    list|ls|layouts) layouts ;;
     padrao)
         valido "${2:-}" || { uso; exit 1; }
         sed -i "s/^\( *padrao = \)\".*\",\$/\1\"$2\",/" "$arquivo"

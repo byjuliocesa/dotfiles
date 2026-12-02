@@ -13,7 +13,7 @@ hl.monitor({
     scale    = 1,
 })
 
--- Layout de cada teclado: o comando `teclado` escolhe e grava em teclados.lua.
+-- Layout de cada teclado: o comando `keyboard` escolhe e grava em keyboards.lua.
 -- intl é o americano com tecla morta: ' + c = ç, ~ + a = ã; ' + espaço sai o próprio '.
 local perfis = {
     br   = { kb_layout = "br", kb_variant = "abnt2" },
@@ -21,7 +21,7 @@ local perfis = {
     intl = { kb_layout = "us", kb_variant = "intl" },
 }
 -- dofile e não require: require guarda o módulo e o reload não leria a escolha nova.
-local ok_teclados, teclados = pcall(dofile, os.getenv("HOME") .. "/.config/caelestia/teclados.lua")
+local ok_teclados, teclados = pcall(dofile, os.getenv("HOME") .. "/.config/caelestia/keyboards.lua")
 if not ok_teclados then
     teclados = { padrao = "br", dispositivos = {} }
 end
@@ -36,7 +36,7 @@ for name, perfil in pairs(teclados.dispositivos or {}) do
 end
 
 -- SUPER + ALT + K passa o teclado em uso para o próximo layout (br → us → intl).
-hl.bind("SUPER + ALT + K", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/teclado proximo"))
+hl.bind("SUPER + ALT + K", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/keyboard proximo"))
 
 -- SUPER + Ctrl direito abre o menu de contexto no elemento focado (Shift+F10).
 -- Espera soltar as teclas: com SUPER ainda pressionado, o app receberia SUPER + Shift + F10.
