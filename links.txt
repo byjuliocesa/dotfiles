@@ -21,3 +21,5 @@ config/fish/functions/y.fish       ~/.config/fish/functions/y.fish
 config/systemd/user/dot-doctor.service ~/.config/systemd/user/dot-doctor.service
 config/systemd/user/dot-doctor.timer   ~/.config/systemd/user/dot-doctor.timer
 bin/dot                            ~/.local/bin/dot
+bin/teclado                        ~/.local/bin/teclado
+config/caelestia/teclados.lua      ~/.config/caelestia/teclados.lua

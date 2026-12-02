@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# Troca o layout de um teclado no Hyprland e grava a escolha em config/caelestia/teclados.lua.
+set -euo pipefail
+
+repo=$(dirname "$(dirname "$(realpath "$0")")")
+arquivo="$repo/config/caelestia/teclados.lua"
+perfis=(br us intl)
+
+uso() {
+    cat <<'TXT'
+uso: teclado                      mostra cada teclado e o perfil dele
+     teclado <perfil> [teclado]   aplica e grava (sem nome: o teclado em uso)
+     teclado proximo [teclado]    passa para o próximo perfil (br → us → intl)
+     teclado padrao <perfil>      perfil dos teclados sem escolha própria
+
+perfis: br    português ABNT2
+        us    americano puro, sem acentos
+        intl  americano internacional: ' + c = ç, ~ + a = ã
+TXT
+}
+
+descreve() {
+    case $1 in
+        br) echo "português ABNT2" ;;
+        us) echo "americano puro" ;;
+        intl) echo "americano internacional" ;;
+    esac
+}
+
+valido() { [[ " ${perfis[*]} " == *" $1 "* ]]; }
+
+padrao() { sed -n 's/^ *padrao = "\(.*\)",$/\1/p' "$arquivo"; }
+
+perfil_de() {
+    local p
+    p=$(sed -n "s/^ *\[\"$1\"\] = \"\(.*\)\",\$/\1/p" "$arquivo")
+    echo "${p:-$(padrao)}"
+}
+
+# Teclados de verdade: ignora botões e atalhos que o kernel expõe como teclado.
+teclados() {
+    hyprctl devices -j | jq -r '.keyboards[].name' |
+        grep -v -E '^(video-bus|power-button|sleep-button|.*hotkeys|.*-consumer-control|.*-system-control|ydotoold.*)$'
+}
+
+em_uso() { hyprctl devices -j | jq -r '.keyboards[] | select(.main) | .name'; }
+
+resolve() {
+    local nome=$1 achados
+    if teclados | grep -qx -- "$nome" || grep -q "\[\"$nome\"\]" "$arquivo"; then
+        echo "$nome"; return
+    fi
+    achados=$(teclados | grep -i -- "$nome" || true)
+    if [[ $(grep -c . <<<"$achados") -ne 1 ]]; then
+        echo "teclado '$nome' não encontrado ou ambíguo. Conectados:" >&2
+        teclados | sed 's/^/  /' >&2
+        exit 1
+    fi
+    echo "$achados"
+}
+
+# O receptor 2.4G expõe as teclas em mais de um dispositivo; todos com o mesmo prefixo andam juntos.
+irmaos() {
+    local base=${1%-keyboard}
+    { teclados; sed -n 's/^ *\["\(.*\)"\] = .*/\1/p' "$arquivo"; } | sort -u | grep -x -E "$base(-keyboard)?"
+}
+
+grava() {
+    local nome=$1 perfil=$2
+    if grep -q "\[\"$nome\"\]" "$arquivo"; then
+        sed -i "s/^\( *\[\"$nome\"\] = \)\".*\",\$/\1\"$perfil\",/" "$arquivo"
+    else
+        sed -i "/^ *dispositivos = {\$/a\\        [\"$nome\"] = \"$perfil\"," "$arquivo"
+    fi
+}
+
+aplica() {
+    hyprctl reload >/dev/null
+    notify-send -a teclado -i input-keyboard "Teclado: $(descreve "$2")" "$1" 2>/dev/null || true
+    echo "$1 → $2 ($(descreve "$2"))"
+}
+
+lista() {
+    local atual
+    atual=$(em_uso)
+    echo "padrão: $(padrao) ($(descreve "$(padrao)"))"
+    while read -r t; do
+        printf '%s %-40s %-5s %s\n' "$([[ $t == "$atual" ]] && echo '*' || echo ' ')" "$t" "$(perfil_de "$t")" "$(descreve "$(perfil_de "$t")")"
+    done < <(teclados)
+}
+
+case ${1:-} in
+    "") lista ;;
+    -h|--help|ajuda) uso ;;
+    padrao)
+        valido "${2:-}" || { uso; exit 1; }
+        sed -i "s/^\( *padrao = \)\".*\",\$/\1\"$2\",/" "$arquivo"
+        aplica "teclados sem escolha própria" "$2"
+        ;;
+    proximo|br|us|intl)
+        nome=$(resolve "${2:-$(em_uso)}")
+        if [[ $1 == proximo ]]; then
+            atual=$(perfil_de "$nome")
+            for i in "${!perfis[@]}"; do [[ ${perfis[$i]} == "$atual" ]] && break; done
+            perfil=${perfis[$(( (i + 1) % ${#perfis[@]} ))]}
+        else
+            perfil=$1
+        fi
+        while read -r t; do grava "$t" "$perfil"; done < <(irmaos "$nome")
+        aplica "$nome" "$perfil"
+        ;;
+    *) uso; exit 1 ;;
+esac

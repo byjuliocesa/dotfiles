@@ -13,27 +13,30 @@ hl.monitor({
     scale    = 1,
 })
 
--- Teclado ABNT2 (português brasileiro)
-hl.config({
-    input = {
-        kb_layout  = "br",
-        kb_variant = "abnt2",
-    },
-})
-
--- Teclado sem fio (layout físico americano): inglês internacional.
--- Acentos por tecla morta: ' + c = ç, ~ + a = ã; ' + espaço sai o próprio '.
--- O receptor expõe as teclas por mais de um dispositivo; todos precisam do layout.
-for _, name in ipairs({
-    "compx-2.4g-wireless-receiver",
-    "compx-2.4g-wireless-receiver-keyboard",
-}) do
-    hl.device({
-        name       = name,
-        kb_layout  = "us",
-        kb_variant = "intl",
-    })
+-- Layout de cada teclado: o comando `teclado` escolhe e grava em teclados.lua.
+-- intl é o americano com tecla morta: ' + c = ç, ~ + a = ã; ' + espaço sai o próprio '.
+local perfis = {
+    br   = { kb_layout = "br", kb_variant = "abnt2" },
+    us   = { kb_layout = "us", kb_variant = "" },
+    intl = { kb_layout = "us", kb_variant = "intl" },
+}
+-- dofile e não require: require guarda o módulo e o reload não leria a escolha nova.
+local ok_teclados, teclados = pcall(dofile, os.getenv("HOME") .. "/.config/caelestia/teclados.lua")
+if not ok_teclados then
+    teclados = { padrao = "br", dispositivos = {} }
 end
+
+hl.config({ input = perfis[teclados.padrao] or perfis.br })
+
+for name, perfil in pairs(teclados.dispositivos or {}) do
+    local p = perfis[perfil]
+    if p then
+        hl.device({ name = name, kb_layout = p.kb_layout, kb_variant = p.kb_variant })
+    end
+end
+
+-- SUPER + ALT + K passa o teclado em uso para o próximo layout (br → us → intl).
+hl.bind("SUPER + ALT + K", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/teclado proximo"))
 
 -- SUPER + Ctrl direito abre o menu de contexto no elemento focado (Shift+F10).
 -- Espera soltar as teclas: com SUPER ainda pressionado, o app receberia SUPER + Shift + F10.
