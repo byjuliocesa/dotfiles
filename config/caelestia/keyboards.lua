@@ -4,6 +4,6 @@ return {
     dispositivos = {
         ["compx-2.4g-wireless-receiver"] = "intl",
         ["compx-2.4g-wireless-receiver-keyboard"] = "intl",
-        ["pebble-k380s"] = "us",
+        ["pebble-k380s"] = "intl",
     },
 }
