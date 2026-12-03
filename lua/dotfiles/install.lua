@@ -31,6 +31,7 @@ step("shell")
 step("tmux")
 step("lazyvim")
 step("assets")
+step("zen")
 step("systemd")
 
 if vim.tbl_contains(arg, "--ai") then

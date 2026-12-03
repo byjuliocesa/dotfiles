@@ -1,0 +1,5 @@
+# Extensões do Zen (perfil Default (release)). Uma por linha: <id> <página no AMO>.
+# O id é o que aparece em extensions.json do perfil; é por ele que o install vê se já está lá.
+{d7742d87-e61d-4b78-b8a1-b469842139fa} https://addons.mozilla.org/firefox/addon/vimium-ff/
+{d10d0bf8-f5b5-c8b4-a8b2-2b9879e08c5d} https://addons.mozilla.org/firefox/addon/adblock-plus/
+contact@lukaslen.com https://addons.mozilla.org/firefox/addon/privacy-extension-for-whatsapp/

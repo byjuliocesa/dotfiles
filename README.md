@@ -48,6 +48,7 @@ Para versionar uma config nova: mova o arquivo para `config/`, adicione uma linh
 - `secrets/`: arquivos cifrados com `age`, restaurados pelo install.
 - `ai/`: pacotes, regras e skills de IA, com o próprio `links.txt`. Só instala com `--ai`.
 - `assets/`: wallpapers e fontes.
+- `config/zen/`: atalhos do Zen e a lista de extensões (`extensions.txt`); o passo `zen` copia os atalhos para o perfil e avisa as extensões que faltam.
 - `lua/dotfiles/`: o bootstrap e o `dot`, em Lua. Cada passo do install é um arquivo em `steps/`. Rodam com `nvim -l`, sem carregar plugins.
 - `scripts/`: o que ainda é Bash (`git.sh`, `github-repo.sh`).
 - `ci/` e `.github/workflows/`: a cada push, roda `shellcheck` no Bash que sobrou e, num container Arch, confere pacotes, sintaxe de Lua e fish e monta os links num HOME limpo.
