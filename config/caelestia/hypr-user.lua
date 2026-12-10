@@ -40,7 +40,8 @@ hl.bind("SUPER + ALT + K", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/key
 
 -- SUPER + Ctrl direito abre o menu de contexto no elemento focado (Shift+F10).
 -- Espera soltar as teclas: com SUPER ainda pressionado, o app receberia SUPER + Shift + F10.
-hl.bind("SUPER + Control_R", hl.dsp.exec_cmd("sleep 0.25 && ydotool key 42:1 68:1 68:0 42:0"), { release = true })
+-- Ao soltar o Ctrl direito o Hyprland ainda o conta como modificador; só "SUPER + Control_R" nunca casava.
+hl.bind("SUPER + CTRL + Control_R", hl.dsp.exec_cmd("sleep 0.25 && ydotool key 42:1 68:1 68:0 42:0"), { release = true })
 
 -- Serviços desta máquina que não vão para o repo: ~/.config/caelestia/hypr-local.lua,
 -- que devolve { on_start = function() ... end }.
