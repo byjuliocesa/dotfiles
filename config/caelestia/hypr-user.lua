@@ -38,10 +38,9 @@ end
 -- SUPER + ALT + K passa o teclado em uso para o próximo layout (br → us → intl).
 hl.bind("SUPER + ALT + K", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/keyboard proximo"))
 
--- SUPER + Ctrl direito abre o menu de contexto no elemento focado (Shift+F10).
--- Espera soltar as teclas: com SUPER ainda pressionado, o app receberia SUPER + Shift + F10.
--- Ao soltar o Ctrl direito o Hyprland ainda o conta como modificador; só "SUPER + Control_R" nunca casava.
-hl.bind("SUPER + CTRL + Control_R", hl.dsp.exec_cmd("sleep 0.25 && ydotool key 42:1 68:1 68:0 42:0"), { release = true })
+-- Fn + Ctrl direito abre o menu de contexto no elemento focado (Shift+F10).
+-- O teclado manda essa combinação como Hangul_Hanja (código 131), que nada mais usa.
+hl.bind("Hangul_Hanja", hl.dsp.exec_cmd("ydotool key 42:1 68:1 68:0 42:0"))
 
 -- Serviços desta máquina que não vão para o repo: ~/.config/caelestia/hypr-local.lua,
 -- que devolve { on_start = function() ... end }.
