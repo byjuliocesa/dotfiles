@@ -20,6 +20,7 @@ config/yazi/yazi.toml              ~/.config/yazi/yazi.toml
 config/fish/functions/y.fish       ~/.config/fish/functions/y.fish
 config/systemd/user/dot-doctor.service ~/.config/systemd/user/dot-doctor.service
 config/systemd/user/dot-doctor.timer   ~/.config/systemd/user/dot-doctor.timer
+config/systemd/user/ydotool.service.d/retry.conf ~/.config/systemd/user/ydotool.service.d/retry.conf
 bin/dot                            ~/.local/bin/dot
 bin/keyboard                       ~/.local/bin/keyboard
 config/caelestia/keyboards.lua     ~/.config/caelestia/keyboards.lua
