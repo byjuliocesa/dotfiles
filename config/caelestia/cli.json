@@ -1,6 +1,7 @@
 {
   "theme": {
     "postHook": "tmux source-file -q ~/.local/state/caelestia/theme/tmux.conf 2>/dev/null || true",
+    "enableChromium": false,
     "iconTheme": "Papirus-Light"
   }
 }
