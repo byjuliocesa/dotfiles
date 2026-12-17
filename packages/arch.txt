@@ -1,9 +1,11 @@
 # Base tools
+breeze-cursors
 bun
 chafa
 discord
 go
 neovim
+noto-fonts
 ripgrep
 fd
 fzf

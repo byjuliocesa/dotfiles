@@ -5,5 +5,5 @@ return {
   terminal = "foot --working-directory=" .. os.getenv("HOME"),
   editor = "code",
   fileManager = "thunar",
-  cursorTheme = "claude-cursors",
+  cursorTheme = "miku-cursor-linux",
 }

@@ -151,7 +151,6 @@ netctl
 networkmanager-openvpn
 nfs-utils
 nilfs-utils
-noto-fonts
 noto-fonts-cjk
 noto-fonts-emoji
 nss-mdns

@@ -131,11 +131,12 @@ local function apply(name)
     end
   end
 
-  -- Logo da barra, do painel de cima e da tela de bloqueio. Sem "logo", volta ao do Caelestia.
+  -- Logo da barra, do painel de cima e da tela de bloqueio. Sem "logo", volta ao do Caelestia:
+  -- apagar a chave não basta, porque o shell aberto continua com o último logo.
   if kit.logo then
     jq_edit(SHELL_JSON, ".general.logo = $v", { v = u.short(dir .. "/" .. kit.logo) })
   else
-    jq_edit(SHELL_JSON, "del(.general.logo)")
+    jq_edit(SHELL_JSON, '.general.logo = "caelestia"')
   end
 
   -- "shell_fonts": {} volta às fontes padrão do Caelestia.
@@ -153,6 +154,7 @@ local function apply(name)
   if kit.cursor then
     local c = kit.cursor
     replace_line(HYPR_VARS, 'cursorTheme = "[^"]*"', ('cursorTheme = "%s"'):format(c.theme))
+    u.write(u.data_home .. "/icons/default/index.theme", ("[Icon Theme]\nInherits=%s\n"):format(c.theme))
     gsettings("cursor-theme", c.theme)
     gsettings("cursor-size", tostring(c.size or 24))
     u.check({ "hyprctl", "setcursor", c.theme, tostring(c.size or 24) })

@@ -4,21 +4,21 @@
       "enabled": false
     },
     "font": {
-      "body": {
-        "family": "AnthropicSans"
-      },
       "headline": {
-        "family": "AnthropicSerif"
+        "family": "Noto Sans Mono"
       },
       "label": {
-        "family": "AnthropicSans"
+        "family": "Noto Sans Mono"
       },
       "title": {
-        "family": "AnthropicSans"
+        "family": "Noto Sans Mono"
       },
-      "clock": "AnthropicSans",
       "mono": {
-        "family": "AnthropicMono"
+        "family": "Noto Sans Mono"
+      },
+      "clock": "Noto Sans Mono",
+      "body": {
+        "family": "Noto Sans Mono"
       }
     }
   },
@@ -33,7 +33,7 @@
       "lockBeforeSleep": true,
       "timeouts": []
     },
-    "logo": "~/dotfiles/kits/claude/logo.svg"
+    "logo": "~/dotfiles/kits/miku/logo.svg"
   },
   "launcher": {
     "favouriteApps": [],
