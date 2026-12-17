@@ -4,20 +4,20 @@
       "enabled": false
     },
     "font": {
-      "mono": {
-        "family": "Mona Sans Mono"
-      },
-      "body": {
-        "family": "Mona Sans Mono"
-      },
       "headline": {
         "family": "Mona Sans Mono"
       },
+      "label": {
+        "family": "Mona Sans Mono"
+      },
       "clock": "Mona Sans Mono",
+      "mono": {
+        "family": "Mona Sans Mono"
+      },
       "title": {
         "family": "Mona Sans Mono"
       },
-      "label": {
+      "body": {
         "family": "Mona Sans Mono"
       }
     }
