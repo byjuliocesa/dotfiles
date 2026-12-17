@@ -73,6 +73,21 @@ local function names()
   return list
 end
 
+-- O kit guarda a imagem no repo; a cópia em Imagens/Wallpapers serve para o seletor do Caelestia.
+local function copy_wallpaper(name)
+  local kit = read_json(kit_dir(name) .. "/kit.json")
+  if not kit.wallpaper then
+    return
+  end
+  local source = kit_dir(name) .. "/" .. kit.wallpaper
+  local pictures = vim.env.XDG_PICTURES_DIR or (u.home .. "/Imagens")
+  local target = ("%s/Wallpapers/kit-%s.%s"):format(pictures, name, kit.wallpaper:match("%.(%w+)$"))
+  if not u.same_file(source, target) then
+    u.copy(source, target)
+    u.log("Copied wallpaper: " .. u.short(target))
+  end
+end
+
 local function write_fontconfig(fonts)
   u.mkdirp(vim.fs.dirname(FONTCONFIG))
   u.write(FONTCONFIG, ([[
@@ -103,6 +118,7 @@ local function apply(name)
 
   -- O wallpaper vem antes das cores, porque trocar o wallpaper recalcula o esquema.
   if kit.wallpaper then
+    copy_wallpaper(name)
     u.must({ "caelestia", "wallpaper", "-f", dir .. "/" .. kit.wallpaper })
   end
 
@@ -221,6 +237,12 @@ local function list()
 end
 
 local M = {}
+
+function M.copy_wallpapers()
+  for _, name in ipairs(names()) do
+    copy_wallpaper(name)
+  end
+end
 
 function M.run(cmd, arg)
   if cmd == nil then

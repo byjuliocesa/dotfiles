@@ -1,0 +1,63 @@
+{
+  "apps_colours": {
+    "inverseOnSurface": "fff8fa",
+    "inversePrimary": "f5b8cb",
+    "inverseSurface": "35212f",
+    "onPrimary": "ffffff",
+    "onPrimaryContainer": "3a1230",
+    "onSecondary": "ffffff",
+    "onSecondaryContainer": "3a1230",
+    "onSurface": "35212f",
+    "onSurfaceVariant": "5c4353",
+    "onTertiary": "ffffff",
+    "onTertiaryContainer": "2c1466",
+    "outline": "b39fab",
+    "outlineVariant": "e3d2db",
+    "primary": "b23a72",
+    "primaryContainer": "fbdbe6",
+    "secondary": "9c3a68",
+    "secondaryContainer": "fbdbe6",
+    "surface": "fff8fa",
+    "surfaceContainer": "fbeef3",
+    "surfaceContainerHigh": "f5e1e9",
+    "surfaceContainerHighest": "f0d7e1",
+    "surfaceContainerLow": "fdf3f7",
+    "surfaceContainerLowest": "ffffff",
+    "tertiary": "5b45b0",
+    "tertiaryContainer": "dcd6fa"
+  },
+  "cursor": {
+    "size": 24,
+    "theme": "breeze_cursors"
+  },
+  "fonts": {
+    "mono": "Mona Sans Mono",
+    "sans": "Mona Sans Mono",
+    "serif": "Mona Sans Mono",
+    "size": 10,
+    "terminal": "Mona Sans Mono:size=12, JetBrains Mono Nerd Font:size=12"
+  },
+  "gtk_theme": "adw-gtk3",
+  "icons": "Papirus-Light",
+  "logo": "logo.svg",
+  "scheme": "scheme.json",
+  "shell_fonts": {
+    "body": {
+      "family": "Mona Sans Mono"
+    },
+    "clock": "Mona Sans Mono",
+    "headline": {
+      "family": "Mona Sans Mono"
+    },
+    "label": {
+      "family": "Mona Sans Mono"
+    },
+    "mono": {
+      "family": "Mona Sans Mono"
+    },
+    "title": {
+      "family": "Mona Sans Mono"
+    }
+  },
+  "wallpaper": "wallpaper.jpg"
+}
