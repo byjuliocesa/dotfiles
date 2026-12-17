@@ -10,11 +10,11 @@
       "label": {
         "family": "Mona Sans Mono"
       },
-      "clock": "Mona Sans Mono",
-      "mono": {
+      "title": {
         "family": "Mona Sans Mono"
       },
-      "title": {
+      "clock": "Mona Sans Mono",
+      "mono": {
         "family": "Mona Sans Mono"
       },
       "body": {
