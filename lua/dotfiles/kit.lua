@@ -1,5 +1,5 @@
--- Kits visuais: cada pasta em kits/<nome>/ guarda um kit.json com wallpaper, cores,
--- fontes, cursor e ícones. As fontes e cursores em si vêm de assets/ (passo "assets").
+-- Kits visuais: cada pasta em kits/<nome>/ guarda um kit.json com cores, fontes,
+-- cursor e ícones, e os wallpapers numerados em wallpapers/. As fontes e cursores em si vêm de assets/ (passo "assets").
 local u = require("dotfiles.util")
 
 local KITS = u.root .. "/kits"
@@ -73,18 +73,69 @@ local function names()
   return list
 end
 
--- O kit guarda a imagem no repo; a cópia em Imagens/Wallpapers serve para o seletor do Caelestia.
-local function copy_wallpaper(name)
-  local kit = read_json(kit_dir(name) .. "/kit.json")
-  if not kit.wallpaper then
-    return
+local function pictures_dir()
+  return (vim.env.XDG_PICTURES_DIR or (u.home .. "/Imagens")) .. "/Wallpapers"
+end
+
+-- Lista de { number, path } em ordem. O número vem do começo do nome: 03-k9pd9m.jpg.
+-- O resto do nome precisa mudar quando a imagem muda, porque o Caelestia não recarrega
+-- um arquivo com o mesmo caminho.
+local function wallpapers(name)
+  local dir = KITS .. "/" .. name .. "/wallpapers"
+  local list = {}
+  if u.is_dir(dir) then
+    for file in vim.fs.dir(dir) do
+      local number = tonumber(file:match("^(%d+)%-"))
+      if number then
+        table.insert(list, { number = number, path = dir .. "/" .. file })
+      end
+    end
   end
-  local source = kit_dir(name) .. "/" .. kit.wallpaper
-  local pictures = vim.env.XDG_PICTURES_DIR or (u.home .. "/Imagens")
-  local target = ("%s/Wallpapers/kit-%s.%s"):format(pictures, name, kit.wallpaper:match("%.(%w+)$"))
-  if not u.same_file(source, target) then
-    u.copy(source, target)
-    u.log("Copied wallpaper: " .. u.short(target))
+  table.sort(list, function(a, b)
+    return a.number < b.number
+  end)
+  return list
+end
+
+local function current_wallpaper()
+  local _, out = u.capture({ "caelestia", "wallpaper" })
+  return vim.trim(out or "")
+end
+
+-- Sem número, sorteia entre os que não estão na tela agora.
+local function pick_wallpaper(name, number)
+  local list = wallpapers(name)
+  if number then
+    for _, wall in ipairs(list) do
+      if wall.number == number then
+        return wall
+      end
+    end
+    local valid = vim.tbl_map(function(wall)
+      return tostring(wall.number)
+    end, list)
+    u.die(("Kit '%s' has no wallpaper %s. Available: %s"):format(name, number, table.concat(valid, ", ")))
+  end
+
+  local current = current_wallpaper()
+  local others = vim.tbl_filter(function(wall)
+    return wall.path ~= current
+  end, list)
+  if #others == 0 then
+    return list[1]
+  end
+  math.randomseed(vim.uv.hrtime() % 2 ^ 31)
+  return others[math.random(#others)]
+end
+
+-- O kit guarda as imagens no repo; a cópia em Imagens/Wallpapers serve para o seletor do Caelestia.
+local function copy_wallpapers(name)
+  for _, wall in ipairs(wallpapers(name)) do
+    local target = ("%s/kit-%s-%s"):format(pictures_dir(), name, vim.fs.basename(wall.path))
+    if not u.same_file(wall.path, target) then
+      u.copy(wall.path, target)
+      u.log("Copied wallpaper: " .. u.short(target))
+    end
   end
 end
 
@@ -103,8 +154,9 @@ local function write_fontconfig(fonts)
   u.check({ "fc-cache", "-f" })
 end
 
-local function apply(name)
+local function apply(name, number)
   local dir = kit_dir(name)
+  local wall = pick_wallpaper(name, number)
   local kit = read_json(dir .. "/kit.json")
 
   -- Ícones antes das cores: o Caelestia reaplica o tema de ícones junto com as cores.
@@ -117,9 +169,9 @@ local function apply(name)
   end
 
   -- O wallpaper vem antes das cores, porque trocar o wallpaper recalcula o esquema.
-  if kit.wallpaper then
-    copy_wallpaper(name)
-    u.must({ "caelestia", "wallpaper", "-f", dir .. "/" .. kit.wallpaper })
+  if wall then
+    copy_wallpapers(name)
+    u.must({ "caelestia", "wallpaper", "-f", wall.path })
   end
 
   -- scheme.json pinta só o Caelestia. Terminal, GTK, Qt e bordas do Hyprland recebem
@@ -176,7 +228,8 @@ local function apply(name)
     u.check({ "hyprctl", "setcursor", c.theme, tostring(c.size or 24) })
   end
 
-  u.log(("Kit '%s' applied. Apps already open pick up fonts and cursor when reopened."):format(name))
+  u.log(("Kit '%s' applied%s. Apps already open pick up fonts and cursor when reopened.")
+    :format(name, wall and (" with wallpaper " .. wall.number) or ""))
 end
 
 -- Guarda o visual atual como um kit novo (ou sobrescreve um existente).
@@ -191,13 +244,15 @@ local function save(name)
   local previous = u.exists(dir .. "/kit.json") and read_json(dir .. "/kit.json") or {}
   local kit = { apps_colours = previous.apps_colours, logo = previous.logo }
 
-  local _, wall = u.capture({ "caelestia", "wallpaper" })
-  wall = vim.trim(wall or "")
-  if u.exists(wall) then
-    kit.wallpaper = "wallpaper." .. (wall:match("%.(%w+)$") or "png")
-    if not u.same_file(wall, dir .. "/" .. kit.wallpaper) then
-      u.copy(wall, dir .. "/" .. kit.wallpaper)
-    end
+  local wall = current_wallpaper()
+  local saved = wallpapers(name)
+  local known = vim.iter(saved):any(function(item)
+    return u.same_file(item.path, wall)
+  end)
+  if u.exists(wall) and not known then
+    local number = #saved > 0 and saved[#saved].number + 1 or 1
+    local base = vim.fs.basename(wall):gsub("^%d+%-", "")
+    u.copy(wall, ("%s/wallpapers/%02d-%s"):format(dir, number, base))
   end
 
   u.copy(STATE .. "/scheme.json", dir .. "/scheme.json")
@@ -240,14 +295,35 @@ local M = {}
 
 function M.copy_wallpapers()
   for _, name in ipairs(names()) do
-    copy_wallpaper(name)
+    copy_wallpapers(name)
   end
 end
 
-function M.run(cmd, arg)
+local function parse(args)
+  local rest, number = {}, nil
+  local i = 1
+  while i <= #args do
+    local value = args[i]:match("^%-%-wallpaper=(.*)$")
+    if args[i] == "--wallpaper" then
+      i = i + 1
+      value = args[i] or ""
+    end
+    if value then
+      number = value:match("^%d+$") and tonumber(value)
+        or u.die("Usage: dot kit <name> --wallpaper <number>")
+    else
+      table.insert(rest, args[i])
+    end
+    i = i + 1
+  end
+  return rest[1], rest[2], number
+end
+
+function M.run(...)
+  local cmd, arg, number = parse({ ... })
   if cmd == nil then
     local name = default_name() or u.die("No default kit. Set one with: dot kit set-default <name>")
-    apply(name)
+    apply(name, number)
   elseif cmd == "list" then
     list()
   elseif cmd == "save" then
@@ -261,7 +337,7 @@ function M.run(cmd, arg)
       u.log(("Default kit is now '%s'"):format(arg))
     end
   else
-    apply(cmd)
+    apply(cmd, number)
   end
 end
 

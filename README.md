@@ -28,7 +28,8 @@ O script atual foca em sistemas compatíveis com Arch Linux, como CachyOS.
 | `dot pkg ignore --local <pacote>` | o mesmo, mas só nesta máquina (`~/.config/dotfiles/ignore.txt`, fora do repo) |
 | `dot secret add <arquivo>` | guarda um arquivo cifrado no repo (veja `secrets/README.md`) |
 | `dot kit` | aplica o kit visual padrão: wallpaper, cores, fontes, cursor e ícones |
-| `dot kit <nome>` | aplica o kit de `kits/<nome>` |
+| `dot kit <nome>` | aplica o kit de `kits/<nome>` e sorteia um dos wallpapers dele |
+| `dot kit <nome> --wallpaper 3` | o mesmo, com o wallpaper de número 3 |
 | `dot kit list` | lista os kits e mostra o padrão |
 | `dot kit save <nome>` | guarda o visual atual como kit |
 | `dot kit set-default <nome>` | escolhe o kit que `dot kit` aplica |
@@ -47,7 +48,7 @@ Para versionar uma config nova: mova o arquivo para `config/`, adicione uma linh
 - `shell/`: aliases para bash e zsh.
 - `secrets/`: arquivos cifrados com `age`, restaurados pelo install.
 - `ai/`: pacotes, regras e skills de IA, com o próprio `links.txt`. Só instala com `--ai`.
-- `assets/`: wallpapers e fontes. O wallpaper de cada kit fica em `kits/<nome>/` e ganha uma cópia em `~/Imagens/Wallpapers/kit-<nome>`.
+- `assets/`: wallpapers e fontes. Os wallpapers de cada kit ficam em `kits/<nome>/wallpapers/`, com o número no começo do nome, e ganham uma cópia em `~/Imagens/Wallpapers/`.
 - `config/zen/`: atalhos do Zen e a lista de extensões (`extensions.txt`); o passo `zen` copia os atalhos para o perfil e avisa as extensões que faltam.
 - `lua/dotfiles/`: o bootstrap e o `dot`, em Lua. Cada passo do install é um arquivo em `steps/`. Rodam com `nvim -l`, sem carregar plugins.
 - `scripts/`: o que ainda é Bash (`git.sh`, `github-repo.sh`).

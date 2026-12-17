@@ -13,6 +13,5 @@
   },
   "gtk_theme": "adw-gtk3-dark",
   "scheme": "scheme.json",
-  "shell_fonts": {},
-  "wallpaper": "wallpaper.webp"
+  "shell_fonts": {}
 }
